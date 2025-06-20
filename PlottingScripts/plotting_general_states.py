@@ -2,8 +2,9 @@ import math
 
 def calculate_excited_states(N, s):
     # print("div", division)
+    N_2 = (N/2).__int__()
     numerator = 2 * (s + 1)
-    k = ((N - 2*(s+1))/2).__int__()
+    k = N_2 - s - 1
     binomial = math.comb(N, k)
     result = binomial * numerator / N
     return result
@@ -119,12 +120,14 @@ def slow_dyn(N):
 
 
 def main():
-    s = 0
+    # s = 0
     m = 1
-    N = 8
+    N = 26
 
-    print(theorem_3(N, s, m))
-    print(theorem_3(N , s, 0) )
+    max_s = 12
+
+    for s in range(1, max_s + 1):
+        print(calculate_excited_states(N, s))
 
     # for i in range(m + 2):
     #     print(math.comb( 1 + m - i, i))
