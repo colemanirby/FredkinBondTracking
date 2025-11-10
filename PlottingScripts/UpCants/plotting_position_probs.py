@@ -17,13 +17,13 @@ def create_bonds_list(sector) -> list[str]:
     return bonds
 
 def main():
-    N = 64
+    N = 128
     min_sector = 1
-    max_sector = 16
+    max_sector = 11
     max_sector_for_size = ((N/2) - 1).__int__()
     for s in range(min_sector, max_sector + 1):
         bonds = create_bonds_list(s)
-        filename = "Data/N"+N.__str__()+"/New/data_N"+N.__str__()+"_s"+s.__str__()+".csv"
+        filename = "Data/N"+N.__str__()+"/data_N"+N.__str__()+"_s"+s.__str__()+".csv"
         df = pd.read_csv(filename)
         all_positions = range(0, N)
         indices_dict = {}
@@ -55,10 +55,10 @@ def main():
             color_index+=1
         # position_probs.plot(kind = 'bar', width = 1.0, color = colors, align = "center")
         # sns.heatmap(position_probs.T, cmap = "viridis", cbar_kws={'label': 'Probability'})
-        plt.title("Positional Probabilities")
+        plt.title("Probability of finding the legs of a bond at a given site")
         plt.xticks(rotation = 45, fontsize = 5)
-        plt.xlabel("Index")
-        plt.ylabel("Probability")
+        plt.xlabel("Site")
+        plt.ylabel("Probability [%]")
         ncol = math.ceil(len(bonds)/25)
         plt.legend(ncol = ncol, loc = "center left", fontsize = 'small',  bbox_to_anchor=(1, 0.5))
         plt.tight_layout()

@@ -16,14 +16,14 @@ def create_bonds_list(isMismatch, count):
     return bonds
 
 def main():
-    N = 64
-    s = 2
+    N = 128
+    s = 1
     m = 2
     # os.makedirs("Plots/N"+N.__str__()+"/inter_bond_distances/s"+s.__str__()+"/", exist_ok = True)
     mismatch_bonds = create_bonds_list(True, m)
     up_cant_bonds = create_bonds_list(False, s)
     all_bonds = mismatch_bonds + up_cant_bonds
-    filename = "Plots/Mismatches/s"+s.__str__()+"m"+m.__str__()+"/m"+m.__str__()+"_s"+s.__str__()+"_bond_distances.csv"
+    filename = "Data/N"+N.__str__()+"/Mismatches/s"+s.__str__()+"/spin_info/m"+m.__str__()+"_spin_info.csv"
     df = pd.read_csv(filename)
     indices_dict = {}
     all_positions = range(0, N)
@@ -51,14 +51,14 @@ def main():
         plt.plot(x_fine, y_fine, label = col, color = colors[color_index])
         plt.fill_between(x_fine, y_fine, alpha=0.3, color = colors[color_index])
         color_index+=1
-    plt.title("Positional Probabilities")
+    plt.title("Probability of finding the legs of a bond at a given site")
     plt.xticks(rotation = 45, fontsize = 5)
-    plt.xlabel("Index")
-    plt.ylabel("Probability")
+    plt.xlabel("Site")
+    plt.ylabel("Probability [%]")
     ncol = math.ceil(len(all_bonds)/25)
     plt.legend(ncol = ncol, loc = "center left", fontsize = 'small',  bbox_to_anchor=(1, 0.5))
     plt.tight_layout()
-    plot_name = "Plots/Mismatches/all_probs_s"+s.__str__()+"m"+m.__str__()+".jpg"
+    plot_name = "Plots/Mismatches/all_probs_N"+N.__str__()+"_s"+s.__str__()+"m"+m.__str__()+".jpg"
     plt.savefig(plot_name, dpi = 600)
     plt.close()
 
