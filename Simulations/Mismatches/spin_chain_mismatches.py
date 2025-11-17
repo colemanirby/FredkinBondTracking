@@ -91,28 +91,27 @@ class SpinChain:
             right_bound_index = mismatch_sites[index]
             segment_length = right_bound_index - left_bound_index - 1
             self.generate_arbitrary_dyck_words_binary(left_bound_index + 1, right_bound_index, segment_length)
-            # print("STUCK :000000000")
             index +=1
-            if sector == 0:
-                last_bond_position = mismatch_sites[len(mismatch_sites) - 1]
-                segment_length = length - last_bond_position - 1
-                self.generate_arbitrary_dyck_words_binary(last_bond_position + 1, length, segment_length)
-            else:
-                last_mismatch_site_position = mismatch_sites[len(mismatch_sites) - 1]
-                segment_length = excited_sites[0] - last_mismatch_site_position - 1
-                self.generate_arbitrary_dyck_words_binary(last_mismatch_site_position+1, excited_sites[0], segment_length)
-                index = 1
-                while index < len(excited_sites):
-                    left_bound_index = excited_sites[index - 1]
-                    right_bound_index = excited_sites[index]
-                    segment_length = right_bound_index - left_bound_index - 1
-                    self.generate_arbitrary_dyck_words_binary(left_bound_index + 1, right_bound_index, segment_length)
-                    index +=1
-                last_bond_position = excited_sites[len(excited_sites) - 1]
-                segment_length = length - last_bond_position - 1
-                self.generate_arbitrary_dyck_words_binary(last_bond_position + 1, length, segment_length)
+        if sector == 0:
+            last_bond_position = mismatch_sites[len(mismatch_sites) - 1]
+            segment_length = length - last_bond_position - 1
+            self.generate_arbitrary_dyck_words_binary(last_bond_position + 1, length, segment_length)
+        else:
+            last_mismatch_site_position = mismatch_sites[len(mismatch_sites) - 1]
+            segment_length = excited_sites[0] - last_mismatch_site_position - 1
+            self.generate_arbitrary_dyck_words_binary(last_mismatch_site_position+1, excited_sites[0], segment_length)
+            index = 1
+            while index < len(excited_sites):
+                left_bound_index = excited_sites[index - 1]
+                right_bound_index = excited_sites[index]
+                segment_length = right_bound_index - left_bound_index - 1
+                self.generate_arbitrary_dyck_words_binary(left_bound_index + 1, right_bound_index, segment_length)
+                index +=1
+            last_bond_position = excited_sites[len(excited_sites) - 1]
+            segment_length = length - last_bond_position - 1
+            self.generate_arbitrary_dyck_words_binary(last_bond_position + 1, length, segment_length)
 
-        self.chain_int = int(''.join(map(str, self.binary_chain)), 2)
+        # self.chain_int = int(''.join(map(str, self.binary_chain)), 2)
         # print("CHAIN INT: ", self.chain_int)
         # print("binary version: ", bin(self.chain_int))
         # print("CHAIN: ", self.binary_chain)
@@ -217,8 +216,9 @@ class SpinChain:
                     i += 2
         return sites
 
-    def evolve(self, N) -> bool:
-        left_index = random.randint(0, N - 2)
+    def evolve(self) -> bool:
+        size = len(self.binary_chain) - 1
+        left_index = random.randint(0, size - 2)
         middle_index = left_index + 1
         right_index = middle_index + 1
 
@@ -228,18 +228,18 @@ class SpinChain:
         # left_spin_value = self.determine_spin(left_spin)
         # middle_spin_value = self.determine_spin(middle_spin)
         # right_spin_value = self.determine_spin(right_spin)   
-        # 
+        # # 
         left_spin = self.binary_chain[left_index]
         middle_spin = self.binary_chain[middle_index]
         right_spin = self.binary_chain[right_index] 
 
         
-        is_chain_dead = False
+        # is_chain_dead = False
 
         # if left_spin in self.all_bonds or middle_spin in self.all_bonds or right_spin in self.all_bonds:
         #     is_chain_dead = self.dyck_swap(left_spin_value, middle_spin_value, right_spin_value, left_spin, middle_spin, right_spin, left_index, middle_index, right_index, N)
         # else:
-        # is_chain_dead = self.direct_swap(left_spin, middle_spin, right_spin, left_index, middle_index, right_index, N)
+        is_chain_dead = self.direct_swap(left_spin, middle_spin, right_spin, left_index, middle_index, right_index, size)
 
 
         # is_chain_dead = self.bit_swap(left_spin, middle_spin, right_spin, left_index, middle_index, right_index, N)
@@ -288,6 +288,32 @@ class SpinChain:
                     self.chain[middle_index] = left_spin
                     self.chain[left_index] = right_spin
         return is_chain_dead
+    
+    def direct_swap(self, left_spin_value, middle_spin_value, right_spin_value, left_index, middle_index, right_index, N) -> bool:
+        is_chain_dead = False
+        if left_spin_value == 1:
+            if middle_spin_value == 1 and right_spin_value == 0:
+                if right_index == N:
+                    # raise Exception("Chain was killed in invalid way!!! Right Side")
+                    is_chain_dead = True
+                else:
+                    self.binary_chain[middle_index] = right_spin_value
+                    self.binary_chain[right_index] = middle_spin_value
+            elif middle_spin_value == 0 and right_spin_value == 1:
+                self.binary_chain[middle_index] = right_spin_value
+                self.binary_chain[right_index] = middle_spin_value
+            elif middle_spin_value == 0 and right_spin_value == 0 and left_index == 0:
+                # raise Exception("Chain was killed in invalid way!!! Left Side.")
+                is_chain_dead = True
+            elif middle_spin_value == 0 and right_spin_value == 0:
+                self.binary_chain[middle_index] = left_spin_value
+                self.binary_chain[left_index] = middle_spin_value
+        else:
+            if middle_spin_value == 1 and right_spin_value == 0:
+                self.binary_chain[middle_index] = left_spin_value
+                self.binary_chain[left_index] = middle_spin_value
+
+        return is_chain_dead
 
     def bit_swap(self, left_spin, middle_spin, right_spin, left_index, shift_amount, N) -> bool:
         is_chain_dead = False
@@ -323,33 +349,6 @@ class SpinChain:
             self.chain_int = self.chain_int & mask
             self.chain_int = self.chain_int | (table[triplet] << shift_amount)
         return is_chain_dead
-
-
-
-        
-
-    def direct_swap(self, left_spin_value, middle_spin_value, right_spin_value, left_index, middle_index, right_index, N):
-        if left_spin_value == 1:
-            if middle_spin_value == 1 and right_spin_value == -1:
-                if right_index == N:
-                    # raise Exception("Chain was killed in invalid way!!! Right Side")
-                    return True
-                else:
-                    self.chain[middle_index] = right_spin_value
-                    self.chain[right_index] = middle_spin_value
-            elif middle_spin_value == -1 and right_spin_value == 1:
-                self.chain[middle_index] = right_spin_value
-                self.chain[right_index] = middle_spin_value
-            elif middle_spin_value == -1 and right_spin_value == -1 and left_index == 0:
-                # raise Exception("Chain was killed in invalid way!!! Left Side.")
-                return True
-            elif middle_spin_value == -1 and right_spin_value == -1:
-                self.chain[middle_index] = left_spin_value
-                self.chain[left_index] = middle_spin_value
-        else:
-            if middle_spin_value == 1 and right_spin_value == -1:
-                self.chain[middle_index] = left_spin_value
-                self.chain[left_index] = middle_spin_value
 
     def determine_spin(self, spin):
         spin_value = spin

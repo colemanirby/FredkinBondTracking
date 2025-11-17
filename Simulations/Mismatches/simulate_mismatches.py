@@ -2,25 +2,26 @@ from spin_chain_mismatches import SpinChain
 import pandas as pd
 import time
 import os
-import psutil
 import sys
 
 def main():
-    psutil.Process(os.getpid()).cpu_affinity([0])
     min_N = int(sys.argv[1])
     max_N = int(sys.argv[2])
+    min_sector = int(sys.argv[3])
     # min_N = 300
     # max_N = 300
     # N = 64
     number_of_runs = 20000
     min_m = 1
-    min_sector = 0
+    # min_sector = 0
 
     for N in range(min_N, max_N + 1, 2):
         print("N: ", N)    
         max_sector_for_size = (N/2 - 1).__int__()
         for s in range(min_sector, max_sector_for_size):
+            print("Max sector for size: ", max_sector_for_size)
             max_m = (N/2 - 2 - s).__int__()
+            print("max m: ", max_m)
             for m in range(min_m, max_m + 1):
                 os.makedirs("Data/N"+N.__str__()+"/Mismatches/s"+s.__str__()+"/lifetimes", exist_ok = True)
                 os.makedirs("Data/N"+N.__str__()+"/Mismatches/s"+s.__str__()+"/spin_info/", exist_ok = True)
@@ -34,6 +35,7 @@ def main():
                 print("completed")
                 filename = "Data/N"+N.__str__()+"/Mismatches/s"+s.__str__()+"/lifetimes/m"+m.__str__()+"_lifetimes.csv"
                 df = pd.DataFrame(lifetime_data)
+                # print("writing data")
                 df.to_csv(filename)
                 # filename = "Data/N"+N.__str__()+"/Mismatches/s"+s.__str__()+"/spin_info/m"+m.__str__()+"_spin_info.csv"
                 # for key in bond_distance_data:
@@ -42,6 +44,7 @@ def main():
                 # df_distances.to_csv(filename)
 
             # print(bond_distance_data)
+        min_sector = 0
         
 
     # print(lifetime_data)
@@ -56,36 +59,28 @@ def simulate(number_of_runs, lifetime_data, bond_distance_data, size, m, s, m_bo
     all_bonds = m_bonds + s_bonds
     count = 1
     for run in range(0, number_of_runs):
-
+        # print("building chain")
         spin_chain = SpinChain(size, s, m, s_bonds, m_bonds)
-        # print(spin_chain.chain)
-        # while not properly_shuffled:
-        #     spin_chain = SpinChain(size, s, m, s_bonds, m_bonds)
-        #     did_die = False
-        #     for shuffle in range(0, size^2):
-        #         did_die = spin_chain.evolve()
-        #         if(did_die):
-        #             break
-        #     if not did_die:
-        #         properly_shuffled = True 
+        # print("Completed")
 
         is_dead = False
         
         lifetime = 0
-        has_printed = False
-        N = size - 3
+
+        # has_printed = False
+        # N = size - 3
         while not is_dead:
             # start = time.perf_counter_ns()
-            is_dead = spin_chain.evolve_binary(N)
+            is_dead = spin_chain.evolve()
             # end = time.perf_counter_ns()
             # if lifetime % 10000 == 0:
-            #     print(end - start)
-                # print(spin_chain.chain_int.bit_length())
+            # print(end - start)
+            # print(spin_chain.chain_int.bit_length())
 
             lifetime+=1
             # if lifetime % (size/8) == 0:
             # collect_data(bond_distance_data, spin_chain, all_bonds, s, m)
-        print("completed run: ", run+1)
+        # print("completed run: ", run+1)
         lifetime_data["lifetimes"].append(lifetime)
     
 
